@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Http\Controllers;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -52,7 +54,9 @@ class AuthController extends Controller
             ->with('error', 'Username atau Password salah');
     }
 
-   
+   /**
+     * Proses logout
+     */
     public function logout(Request $request)
     {
         Auth::logout();
@@ -61,6 +65,7 @@ class AuthController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/login');
+        // SUDAH DIUBAH: Sekarang diarahkan ke '/' sesuai rute login utama kamu
+        return redirect('/');
     }
 }

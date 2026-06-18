@@ -1,49 +1,45 @@
 <?php
 
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\JurusanController;
-use App\Http\Controllers\MahasiswaController;
-use App\Http\Controllers\ProdiController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProdiController;
+use App\Http\Controllers\JurusanController;
+use App\Http\Controllers\BiodataController;
+use App\Http\Controllers\MahasiswaController;
 
+// Rute Guest (Hanya bisa diakses sebelum login)
+Route::middleware('guest')->group(function () {
+    // SUDAH DIUBAH: Menggunakan 'loginForm' sesuai dengan AuthController kamu
+    Route::get('/', [AuthController::class, 'loginForm'])->name('login');
+    Route::post('/', [AuthController::class, 'login']);
+});
 
-Route::get('/login', [AuthController::class, 'loginForm']);
-Route::post('/login', [AuthController::class, 'login']);
-
-/*
-|--------------------------------------------------------------------------
-| Route Setelah Login
-|--------------------------------------------------------------------------
-*/
-
+// Rute Global Logout (Bisa diakses oleh semua role yang sudah login)
 Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
 
-    // Logout
-    Route::post('/logout', [AuthController::class, 'logout']);
+// ==========================================
+// KELOMPOK RUTE KHUSUS ROLE: ADMIN
+// ==========================================
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    
+    // Dashboard Admin
+    Route::get('/dashboard', function () {
+        return view('admin.dashboard', ['title' => 'Dashboard Admin']);
+    })->name('dashboard');
 
-    /*
-    |--------------------------------------------------------------------------
-    | Admin
-    |--------------------------------------------------------------------------
-    */
+    // Data Master Admin
+    Route::resource('jurusan', JurusanController::class);
+    Route::resource('prodi', ProdiController::class);
+    Route::resource('mahasiswa', MahasiswaController::class);
+});
 
-    Route::get('/admin/dashboard', [DashboardController::class, 'index']);
-
-    Route::resource('admin/jurusan', JurusanController::class);
-
-    Route::resource('admin/prodi', ProdiController::class);
-
-    Route::resource('admin/mahasiswa', MahasiswaController::class);
-
-    /*
-    |--------------------------------------------------------------------------
-    | Mahasiswa
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get('/mahasiswa/biodata', function () {
-        return 'Halaman Biodata Mahasiswa';
-    });
-
+// ==========================================
+// KELOMPOK RUTE KHUSUS ROLE: MAHASISWA
+// ==========================================
+Route::middleware(['auth', 'mahasiswa'])->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
+    
+    // Halaman Biodata Mahasiswa
+    Route::get('/biodata', [BiodataController::class, 'index'])->name('biodata');
 });
